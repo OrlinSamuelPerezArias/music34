@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Tata — Para Elizabeth</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4a261;
+}
+
+canvas{
+    display:block;
+}
+
+
+/* =========================================================
+   UI
+========================================================= */
+
+#ui{
+    position:fixed;
+    inset:0;
+    z-index:20;
+    pointer-events:none;
+}
+
+
+/* =========================================================
+   TITULO
+========================================================= */
+
+#title{
+
+    position:absolute;
+
+    top:30px;
+    left:50%;
+
+    transform:
+        translateX(-50%);
+
+    color:white;
+
+    font-size:14px;
+
+    letter-spacing:5px;
+
+    text-transform:uppercase;
+
+    opacity:0;
+
+    transition:1s;
+
+    text-shadow:
+        0 2px 8px
+        rgba(70,30,10,.5);
+}
+
+
+/* =========================================================
+   DIALOGO
+========================================================= */
+
+#dialogueBox{
+
+    position:absolute;
+
+    bottom:35px;
+
+    left:50%;
+
+    transform:
+        translateX(-50%);
+
+    width:min(
+        900px,
+        90%
+    );
+
+    text-align:center;
+}
+
+
+#dialogue{
+
+    min-height:65px;
+
+    color:white;
+
+    font-size:
+        clamp(
+            21px,
+            3.5vw,
+            38px
+        );
+
+    font-weight:bold;
+
+    line-height:1.3;
+
+    text-shadow:
+        0 3px 6px
+        rgba(0,0,0,.45),
+
+        0 0 20px
+        rgba(255,180,70,.6);
+
+    transition:
+        opacity .7s;
+}
+
+
+#final{
+
+    margin-top:12px;
+
+    color:white;
+
+    font-size:
+        clamp(
+            28px,
+            5vw,
+            62px
+        );
+
+    font-weight:900;
+
+    letter-spacing:4px;
+
+    opacity:0;
+
+    transform:
+        scale(.5);
+
+    transition:
+        opacity 1.2s,
+        transform 1.2s;
+
+    text-shadow:
+
+        0 3px 8px
+        rgba(70,30,0,.6),
+
+        0 0 30px
+        #ffd36a;
+}
+
+
+/* =========================================================
+   BOTON
+========================================================= */
+
+#start{
+
+    position:fixed;
+
+    z-index:30;
+
+    top:50%;
+    left:50%;
+
+    transform:
+        translate(
+            -50%,
+            -50%
+        );
+
+    padding:
+        18px 32px;
+
+    border:none;
+
+    border-radius:50px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ef8a52,
+            #dc5368
+        );
+
+    color:white;
+
+    font-weight:bold;
+
+    letter-spacing:2px;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 10px 35px
+        rgba(120,40,20,.35);
+
+    transition:.3s;
+}
+
+
+#start:hover{
+
+    transform:
+        translate(
+            -50%,
+            -50%
+        )
+        scale(1.08);
+}
+
+
+#start.hidden{
+
+    opacity:0;
+
+    pointer-events:none;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="ui">
+
+    <div id="title">
+        Para Elizabeth ❤️
+    </div>
+
+
+    <div id="dialogueBox">
+
+        <div id="dialogue"></div>
+
+        <div id="final">
+            TÚ TIENES EL CONTROL
+        </div>
+
+    </div>
+
+</div>
+
+
+<button id="start">
+    ✦ TATA TIENE ALGO QUE DECIRTE ✦
+</button>
+
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+
+/* =========================================================
+   ESCENA
+========================================================= */
+
+const scene =
+new THREE.Scene();
+
+
+/* =========================================================
+   CIELO
+========================================================= */
+
+const skyCanvas =
+document.createElement(
+    "canvas"
+);
+
+skyCanvas.width = 2;
+skyCanvas.height = 512;
+
+const ctx =
+skyCanvas.getContext(
+    "2d"
+);
+
+
+const gradient =
+ctx.createLinearGradient(
+    0,
+    0,
+    0,
+    512
+);
+
+
+gradient.addColorStop(
+    0,
+    "#473b78"
+);
+
+gradient.addColorStop(
+    .35,
+    "#c56b7c"
+);
+
+gradient.addColorStop(
+    .62,
+    "#f39a72"
+);
+
+gradient.addColorStop(
+    .82,
+    "#ffd18a"
+);
+
+gradient.addColorStop(
+    1,
+    "#ffe5a8"
+);
+
+
+ctx.fillStyle =
+    gradient;
+
+ctx.fillRect(
+    0,
+    0,
+    2,
+    512
+);
+
+
+const skyTexture =
+new THREE.CanvasTexture(
+    skyCanvas
+);
+
+skyTexture.colorSpace =
+    THREE.SRGBColorSpace;
+
+
+scene.background =
+    skyTexture;
+
+
+/* =========================================================
+   NIEBLA
+========================================================= */
+
+scene.fog =
+new THREE.FogExp2(
+    0xf5b27d,
+    .018
+);
+
+
+/* =========================================================
+   CAMARA
+========================================================= */
+
+const camera =
+new THREE.PerspectiveCamera(
+    55,
+    innerWidth /
+    innerHeight,
+    .1,
+    300
+);
+
+
+camera.position.set(
+    0,
+    4.7,
+    12
+);
+
+
+camera.lookAt(
+    0,
+    2,
+    0
+);
+
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+const renderer =
+new THREE.WebGLRenderer({
+
+    antialias:true,
+
+    powerPreference:
+        "high-performance"
+
+});
+
+
+renderer.setSize(
+    innerWidth,
+    innerHeight
+);
+
+
+renderer.setPixelRatio(
+    Math.min(
+        window.devicePixelRatio,
+        1.5
+    )
+);
+
+
+renderer.shadowMap.enabled =
+    true;
+
+
+renderer.shadowMap.type =
+    THREE.PCFShadowMap;
+
+
+renderer.outputColorSpace =
+    THREE.SRGBColorSpace;
+
+
+renderer.toneMapping =
+    THREE.ACESFilmicToneMapping;
+
+
+renderer.toneMappingExposure =
+    1.1;
+
+
+document.body.appendChild(
+    renderer.domElement
+);
+
+
+/* =========================================================
+   LUCES
+========================================================= */
+
+const ambient =
+new THREE.HemisphereLight(
+    0xffead0,
+    0x557a3c,
+    2.2
+);
+
+scene.add(
+    ambient
+);
+
+
+const sun =
+new THREE.DirectionalLight(
+    0xffb46a,
+    3.5
+);
+
+
+sun.position.set(
+    -12,
+    20,
+    10
+);
+
+
+sun.castShadow =
+    true;
+
+
+sun.shadow.mapSize.width =
+    1024;
+
+sun.shadow.mapSize.height =
+    1024;
+
+
+scene.add(
+    sun
+);
+
+
+const frontLight =
+new THREE.DirectionalLight(
+    0xffe9c2,
+    1.3
+);
+
+
+frontLight.position.set(
+    5,
+    8,
+    12
+);
+
+
+scene.add(
+    frontLight
+);
+
+
+/* =========================================================
+   MATERIALES
+========================================================= */
+
+function material(color){
+
+    return new THREE.MeshStandardMaterial({
+
+        color,
+
+        roughness:.75,
+
+        metalness:0
+
+    });
+
+}
+
+
+const blue =
+material(
+    0x6179bd
+);
+
+
+const red =
+material(
+    0xe7474c
+);
+
+
+const black =
+material(
+    0x101010
+);
+
+
+const yellow =
+material(
+    0xffe64d
+);
+
+
+/* =========================================================
+   CESPED
+========================================================= */
+
+const grass =
+new THREE.Mesh(
+
+    new THREE.PlaneGeometry(
+        100,
+        100
+    ),
+
+    material(
+        0x4d9147
+    )
+
+);
+
+
+grass.rotation.x =
+    -Math.PI / 2;
+
+
+grass.position.y =
+    -1;
+
+
+grass.receiveShadow =
+    true;
+
+
+scene.add(
+    grass
+);
+
+
+/* =========================================================
+   MONTAÑAS
+========================================================= */
+
+function createMountain(
+    x,
+    z,
+    height,
+    width
+){
+
+    const mountain =
+    new THREE.Mesh(
+
+        new THREE.ConeGeometry(
+            width,
+            height,
+            5
+        ),
+
+        new THREE.MeshStandardMaterial({
+
+            color:0x665568,
+
+            roughness:1
+
+        })
+
+    );
+
+
+    mountain.position.set(
+        x,
+        height / 2 - 1,
+        z
+    );
+
+
+    mountain.scale.z =
+        .6;
+
+
+    scene.add(
+        mountain
+    );
+
+}
+
+
+createMountain(
+    -16,
+    -18,
+    12,
+    10
+);
+
+
+createMountain(
+    -8,
+    -22,
+    8,
+    8
+);
+
+
+createMountain(
+    4,
+    -25,
+    13,
+    11
+);
+
+
+createMountain(
+    14,
+    -20,
+    9,
+    9
+);
+
+
+createMountain(
+    23,
+    -28,
+    15,
+    12
+);
+
+
+/* =========================================================
+   SOL
+========================================================= */
+
+const sunGlow =
+new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+        3,
+        32,
+        32
+    ),
+
+    new THREE.MeshBasicMaterial({
+
+        color:0xffd477
+
+    })
+
+);
+
+
+sunGlow.position.set(
+    -8,
+    10,
+    -25
+);
+
+
+scene.add(
+    sunGlow
+);
+
+
+/* =========================================================
+   NUBES
+========================================================= */
+
+function createCloud(
+    x,
+    y,
+    z,
+    scale
+){
+
+    const group =
+    new THREE.Group();
+
+
+    const cloudMaterial =
+    new THREE.MeshStandardMaterial({
+
+        color:0xffead7,
+
+        roughness:1
+
+    });
+
+
+    const pieces = [
+
+        [-1,0,0,.9],
+
+        [0,.25,0,1.2],
+
+        [1,0,0,.85]
+
+    ];
+
+
+    pieces.forEach(
+        p => {
+
+            const mesh =
+            new THREE.Mesh(
+
+                new THREE.SphereGeometry(
+                    p[3],
+                    12,
+                    12
+                ),
+
+                cloudMaterial
+
+            );
+
+
+            mesh.position.set(
+                p[0],
+                p[1],
+                p[2]
+            );
+
+
+            group.add(
+                mesh
+            );
+
+        }
+    );
+
+
+    group.position.set(
+        x,
+        y,
+        z
+    );
+
+
+    group.scale.setScalar(
+        scale
+    );
+
+
+    scene.add(
+        group
+    );
+
+
+    return group;
+
+}
+
+
+const cloud1 =
+createCloud(
+    -10,
+    12,
+    -30,
+    1.5
+);
+
+
+const cloud2 =
+createCloud(
+    10,
+    14,
+    -35,
+    1.2
+);
+
+
+const cloud3 =
+createCloud(
+    0,
+    17,
+    -45,
+    1.8
+);
+
+
+/* =========================================================
+   PERSONAJE
+========================================================= */
+
+const player =
+new THREE.Group();
+
+
+player.position.set(
+    0,
+    3,
+    0
+);
+
+
+scene.add(
+    player
+);
+
+
+/* =========================================================
+   CUERPO
+========================================================= */
+
+const body =
+new THREE.Mesh(
+
+    new THREE.BoxGeometry(
+        1.25,
+        1.35,
+        .9
+    ),
+
+    blue
+
+);
+
+
+body.position.y =
+    -1.5;
+
+
+body.scale.set(
+    1,
+    1,
+    .85
+);
+
+
+body.castShadow =
+    true;
+
+
+player.add(
+    body
+);
+
+
+/* =========================================================
+   CORAZON
+========================================================= */
+
+function createHeart(){
+
+    const shape =
+    new THREE.Shape();
+
+
+    shape.moveTo(
+        0,
+        1
+    );
+
+
+    shape.bezierCurveTo(
+        -1.2,
+        2,
+        -2.2,
+        1.2,
+        -2,
+        0
+    );
+
+
+    shape.bezierCurveTo(
+        -1.8,
+        -1,
+        -.7,
+        -1.7,
+        0,
+        -2.4
+    );
+
+
+    shape.bezierCurveTo(
+        .7,
+        -1.7,
+        1.8,
+        -1,
+        2,
+        0
+    );
+
+
+    shape.bezierCurveTo(
+        2.2,
+        1.2,
+        1.2,
+        2,
+        0,
+        1
+    );
+
+
+    const geometry =
+    new THREE.ExtrudeGeometry(
+        shape,
+        {
+
+            depth:.65,
+
+            bevelEnabled:true,
+
+            bevelSegments:3,
+
+            bevelSize:.08,
+
+            bevelThickness:.08
+
+        }
+    );
+
+
+    geometry.center();
+
+
+    const mesh =
+    new THREE.Mesh(
+        geometry,
+        red
+    );
+
+
+    mesh.scale.set(
+        .9,
+        .9,
+        .9
+    );
+
+
+    mesh.castShadow =
+        true;
+
+
+    player.add(
+        mesh
+    );
+
+
+    return mesh;
+
+}
+
+
+const heart =
+createHeart();
+
+
+heart.position.y =
+    .7;
+
+
+/* =========================================================
+   OJOS
+========================================================= */
+
+function createEye(x){
+
+    const eye =
+    new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            .16,
+            12,
+            12
+        ),
+
+        black
+
+    );
+
+
+    eye.position.set(
+        x,
+        .1,
+        .42
+    );
+
+
+    eye.scale.set(
+        .9,
+        1,
+        .65
+    );
+
+
+    heart.add(
+        eye
+    );
+
+
+    return eye;
+
+}
+
+
+const eyeLeft =
+createEye(-.4);
+
+
+const eyeRight =
+createEye(.4);
+
+
+/* =========================================================
+   CEJAS
+========================================================= */
+
+function createEyebrow(
+    x,
+    rotation
+){
+
+    const eyebrow =
+    new THREE.Mesh(
+
+        new THREE.BoxGeometry(
+            .34,
+            .075,
+            .08
+        ),
+
+        black
+
+    );
+
+
+    eyebrow.position.set(
+        x,
+        .43,
+        .42
+    );
+
+
+    eyebrow.rotation.z =
+        rotation;
+
+
+    heart.add(
+        eyebrow
+    );
+
+
+    return eyebrow;
+
+}
+
+
+const eyebrowLeft =
+createEyebrow(
+    -.4,
+    -.08
+);
+
+
+const eyebrowRight =
+createEyebrow(
+    .4,
+    .08
+);
+
+
+/* =========================================================
+   BOCA
+========================================================= */
+
+const mouth =
+new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+        .18,
+        12,
+        8
+    ),
+
+    black
+
+);
+
+
+mouth.position.set(
+    0,
+    -.38,
+    .45
+);
+
+
+mouth.scale.set(
+    1.3,
+    .22,
+    .35
+);
+
+
+heart.add(
+    mouth
+);
+
+
+/* =========================================================
+   SONRISA
+========================================================= */
+
+const smile =
+new THREE.Mesh(
+
+    new THREE.TorusGeometry(
+        .22,
+        .035,
+        8,
+        16,
+        Math.PI
+    ),
+
+    black
+
+);
+
+
+smile.position.set(
+    0,
+    -.33,
+    .47
+);
+
+
+smile.rotation.x =
+    Math.PI;
+
+
+smile.scale.set(
+    1.1,
+    .7,
+    1
+);
+
+
+smile.visible =
+    false;
+
+
+heart.add(
+    smile
+);
+
+
+/* =========================================================
+   HOCICO
+========================================================= */
+
+const snout =
+new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+        .38,
+        16,
+        12
+    ),
+
+    yellow
+
+);
+
+
+snout.scale.set(
+    1,
+    .7,
+    .65
+);
+
+
+snout.position.set(
+    0,
+    -.35,
+    .42
+);
+
+
+heart.add(
+    snout
+);
+
+
+/* =========================================================
+   PIERNAS
+========================================================= */
+
+const legGeometry =
+new THREE.CapsuleGeometry(
+    .25,
+    .65,
+    6,
+    10
+);
+
+
+const legLeft =
+new THREE.Mesh(
+    legGeometry,
+    blue
+);
+
+
+const legRight =
+legLeft.clone();
+
+
+legLeft.position.set(
+    -.38,
+    -2.65,
+    0
+);
+
+
+legRight.position.set(
+    .38,
+    -2.65,
+    0
+);
+
+
+player.add(
+    legLeft,
+    legRight
+);
+
+
+/* =========================================================
+   BRAZOS
+========================================================= */
+
+const armGeometry =
+new THREE.CapsuleGeometry(
+    .19,
+    .65,
+    6,
+    10
+);
+
+
+const armLeft =
+new THREE.Mesh(
+    armGeometry,
+    blue
+);
+
+
+const armRight =
+armLeft.clone();
+
+
+armLeft.position.set(
+    -1,
+    -1.45,
+    0
+);
+
+
+armRight.position.set(
+    1,
+    -1.45,
+    0
+);
+
+
+armLeft.rotation.z =
+    -.35;
+
+
+armRight.rotation.z =
+    .35;
+
+
+player.add(
+    armLeft,
+    armRight
+);
+
+
+/* =========================================================
+   MANOS
+========================================================= */
+
+const handGeometry =
+new THREE.SphereGeometry(
+    .25,
+    12,
+    12
+);
+
+
+const handLeft =
+new THREE.Mesh(
+    handGeometry,
+    blue
+);
+
+
+const handRight =
+handLeft.clone();
+
+
+handLeft.position.set(
+    -1.15,
+    -2.05,
+    0
+);
+
+
+handRight.position.set(
+    1.15,
+    -2.05,
+    0
+);
+
+
+player.add(
+    handLeft,
+    handRight
+);
+
+
+/* =========================================================
+   EXPRESIONES
+========================================================= */
+
+let expression =
+    "neutral";
+
+
+function setExpression(type){
+
+    expression =
+        type;
+
+
+    smile.visible =
+        false;
+
+
+    if(type === "happy"){
+
+        eyebrowLeft.rotation.z =
+            -.25;
+
+        eyebrowRight.rotation.z =
+            .25;
+
+        mouth.scale.set(
+            1.5,
+            .28,
+            .35
+        );
+
+        smile.visible =
+            true;
+
+    }
+
+
+    if(type === "sad"){
+
+        eyebrowLeft.rotation.z =
+            .22;
+
+        eyebrowRight.rotation.z =
+            -.22;
+
+        mouth.scale.set(
+            1.2,
+            .18,
+            .35
+        );
+
+    }
+
+
+    if(type === "surprised"){
+
+        eyebrowLeft.rotation.z =
+            -.35;
+
+        eyebrowRight.rotation.z =
+            .35;
+
+        mouth.scale.set(
+            1,
+            1.4,
+            .5
+        );
+
+    }
+
+
+    if(type === "thinking"){
+
+        eyebrowLeft.rotation.z =
+            -.4;
+
+        eyebrowRight.rotation.z =
+            .1;
+
+        mouth.scale.set(
+            .8,
+            .25,
+            .4
+        );
+
+    }
+
+
+    if(type === "neutral"){
+
+        eyebrowLeft.rotation.z =
+            -.08;
+
+        eyebrowRight.rotation.z =
+            .08;
+
+        mouth.scale.set(
+            1.3,
+            .22,
+            .35
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   PARPADEO
+========================================================= */
+
+let blinkTimer = 0;
+
+let blinking = false;
+
+
+function blink(){
+
+    if(blinking)
+        return;
+
+
+    blinking = true;
+
+
+    eyeLeft.scale.y =
+        .08;
+
+    eyeRight.scale.y =
+        .08;
+
+
+    setTimeout(
+        ()=>{
+
+            eyeLeft.scale.y =
+                1;
+
+            eyeRight.scale.y =
+                1;
+
+            blinking =
+                false;
+
+        },
+        120
+    );
+
+}
+
+
+/* =========================================================
+   TEXTO
+========================================================= */
+
+const dialogue =
+document.getElementById(
+    "dialogue"
+);
+
+
+const title =
+document.getElementById(
+    "title"
+);
+
+
+const final =
+document.getElementById(
+    "final"
+);
+
+
+const start =
+document.getElementById(
+    "start"
+);
+
+
+const phrases = [
+
+    {
+        text:
+        "Elizabeth...",
+        face:
+        "neutral"
+    },
+
+    {
+        text:
+        "Quiero que recuerdes algo.",
+        face:
+        "thinking"
+    },
+
+    {
+        text:
+        "Tú tienes el control.",
+        face:
+        "surprised"
+    },
+
+    {
+        text:
+        "No dejes que lo que pase a tu alrededor te afecte.",
+        face:
+        "sad"
+    },
+
+    {
+        text:
+        "Cree en ti.",
+        face:
+        "happy"
+    },
+
+    {
+        text:
+        "Confía en lo que eres.",
+        face:
+        "happy"
+    },
+
+    {
+        text:
+        "No tienes que tener todas las respuestas ahora.",
+        face:
+        "thinking"
+    },
+
+    {
+        text:
+        "Solo tienes que seguir adelante.",
+        face:
+        "happy"
+    },
+
+    {
+        text:
+        "Porque tú puedes decidir hacia dónde ir.",
+        face:
+        "happy"
+    }
+
+];
+
+
+/* =========================================================
+   UTILIDAD
+========================================================= */
+
+function wait(ms){
+
+    return new Promise(
+        resolve =>
+            setTimeout(
+                resolve,
+                ms
+            )
+    );
+
+}
+
+
+/* =========================================================
+   HABLAR
+========================================================= */
+
+let talking =
+    false;
+
+
+async function typeText(
+    phrase
+){
+
+    dialogue.textContent =
+        "";
+
+
+    setExpression(
+        phrase.face
+    );
+
+
+    talking =
+        true;
+
+
+    for(
+        let i = 0;
+        i < phrase.text.length;
+        i++
+    ){
+
+        dialogue.textContent +=
+            phrase.text[i];
+
+
+        await wait(
+            phrase.text[i] === "." ||
+            phrase.text[i] === ","
+                ? 170
+                : 35
+        );
+
+    }
+
+
+    talking =
+        false;
+
+}
+
+
+/* =========================================================
+   BAILE
+========================================================= */
+
+let dancing =
+    false;
+
+let danceTime =
+    0;
+
+
+/* =========================================================
+   AUDIO
+========================================================= */
+
+let audioStarted =
+    false;
+
+let audioContext =
+    null;
+
+let masterGain =
+    null;
+
+
+let music = null;
+
+function startMusic(){
+
+    if(music) return;
+
+    music = new Audio("./1.mp3");
+
+    music.loop = true;
+
+    music.volume = 0.35;
+
+    music.play().catch(error => {
+        console.log("El navegador bloqueó el audio:", error);
+    });
+
+}
+/* =========================================================
+   INICIAR BAILE
+========================================================= */
+
+function startDance(){
+
+    dancing =
+        true;
+
+
+    danceTime =
+        0;
+
+
+    setExpression(
+        "happy"
+    );
+
+
+    startMusic();
+
+}
+
+
+/* =========================================================
+   ANIMACION
+========================================================= */
+
+const clock =
+new THREE.Clock();
+
+
+function animate(){
+
+    requestAnimationFrame(
+        animate
+    );
+
+
+    const time =
+        clock.getElapsedTime();
+
+
+    /* =====================================================
+       TATA NORMAL
+    ===================================================== */
+
+    if(!dancing){
+
+        player.position.y =
+            3 +
+            Math.sin(
+                time * 1.6
+            ) * .12;
+
+
+        const breathe =
+            1 +
+            Math.sin(
+                time * 2
+            ) * .012;
+
+
+        body.scale.y =
+            breathe;
+
+
+        /*
+            Boca hablando
+        */
+
+        if(talking){
+
+            mouth.scale.y =
+                .35 +
+                Math.abs(
+                    Math.sin(
+                        time * 14
+                    )
+                ) * .8;
+
+
+            mouth.scale.x =
+                .9 +
+                Math.abs(
+                    Math.sin(
+                        time * 8
+                    )
+                ) * .4;
+
+
+            armLeft.rotation.z =
+                -.35 +
+                Math.sin(
+                    time * 3
+                ) * .18;
+
+
+            armRight.rotation.z =
+                .35 -
+                Math.sin(
+                    time * 3
+                ) * .18;
+
+        }
+
+
+        /*
+            Cabeza
+        */
+
+        heart.rotation.z =
+            Math.sin(
+                time * 1.5
+            ) * .025;
+
+
+        heart.rotation.y =
+            Math.sin(
+                time * .8
+            ) * .02;
+
+    }
+
+
+    /* =====================================================
+       BAILE
+    ===================================================== */
+
+    if(dancing){
+
+        danceTime += .016;
+
+
+        /*
+            Rebote
+        */
+
+        player.position.y =
+            3 +
+            Math.abs(
+                Math.sin(
+                    danceTime * 6
+                )
+            ) * .35;
+
+
+        /*
+            Movimiento lateral
+        */
+
+        player.position.x =
+            Math.sin(
+                danceTime * 4
+            ) * .45;
+
+
+        /*
+            Cuerpo
+        */
+
+        body.rotation.z =
+            Math.sin(
+                danceTime * 5
+            ) * .18;
+
+
+        /*
+            Cabeza
+        */
+
+        heart.rotation.z =
+            Math.sin(
+                danceTime * 5
+            ) * .12;
+
+
+        heart.rotation.y =
+            Math.sin(
+                danceTime * 3
+            ) * .12;
+
+
+        /*
+            Brazos
+        */
+
+        armLeft.rotation.z =
+            -.7 +
+            Math.sin(
+                danceTime * 6
+            ) * .8;
+
+
+        armRight.rotation.z =
+            .7 -
+            Math.sin(
+                danceTime * 6
+            ) * .8;
+
+
+        /*
+            Piernas
+        */
+
+        legLeft.rotation.z =
+            Math.sin(
+                danceTime * 5
+            ) * .28;
+
+
+        legRight.rotation.z =
+            -Math.sin(
+                danceTime * 5
+            ) * .28;
+
+
+        /*
+            Manos
+        */
+
+        handLeft.position.y =
+            -2.05 +
+            Math.sin(
+                danceTime * 6
+            ) * .15;
+
+
+        handRight.position.y =
+            -2.05 -
+            Math.sin(
+                danceTime * 6
+            ) * .15;
+
+    }
+
+
+    /* =====================================================
+       PARPADEO
+    ===================================================== */
+
+    blinkTimer += .016;
+
+
+    if(
+        !dancing &&
+        blinkTimer >
+        3 +
+        Math.random() * 3
+    ){
+
+        blink();
+
+        blinkTimer =
+            0;
+
+    }
+
+
+    /* =====================================================
+       NUBES
+    ===================================================== */
+
+    cloud1.position.x =
+        -10 +
+        Math.sin(
+            time * .03
+        ) * 2;
+
+
+    cloud2.position.x =
+        10 +
+        Math.sin(
+            time * .025
+        ) * 2;
+
+
+    cloud3.position.x =
+        Math.sin(
+            time * .02
+        ) * 5;
+
+
+    renderer.render(
+        scene,
+        camera
+    );
+
+}
+
+
+animate();
+
+
+/* =========================================================
+   HISTORIA
+========================================================= */
+
+let started =
+    false;
+
+
+async function startStory(){
+
+    if(started)
+        return;
+
+
+    started =
+        true;
+
+
+    start.classList.add(
+        "hidden"
+    );
+
+
+    title.style.opacity =
+        "1";
+
+
+    /*
+        IMPORTANTE:
+
+        Como el botón fue pulsado,
+        aquí podemos crear el contexto
+        de audio.
+    */
+
+    startMusic();
+
+
+    /* =====================================================
+       ENTRADA
+    ===================================================== */
+
+    player.scale.set(
+        .2,
+        .2,
+        .2
+    );
+
+
+    player.position.z =
+        -4;
+
+
+    let progress =
+        0;
+
+
+    function enter(){
+
+        progress +=
+            .025;
+
+
+        const p =
+            Math.min(
+                progress,
+                1
+            );
+
+
+        const ease =
+            1 -
+            Math.pow(
+                1 - p,
+                3
+            );
+
+
+        player.scale.set(
+            ease,
+            ease,
+            ease
+        );
+
+
+        player.position.z =
+            -4 +
+            ease * 4;
+
+
+        if(p < 1){
+
+            requestAnimationFrame(
+                enter
+            );
+
+        }
+
+    }
+
+
+    enter();
+
+
+    await wait(
+        1300
+    );
+
+
+    /* =====================================================
+       CONVERSACION
+    ===================================================== */
+
+    for(
+        const phrase of phrases
+    ){
+
+        await typeText(
+            phrase
+        );
+
+
+        await wait(
+            850
+        );
+
+    }
+
+
+    setExpression(
+        "happy"
+    );
+
+
+    await wait(
+        600
+    );
+
+
+    dialogue.style.opacity =
+        "0";
+
+
+    await wait(
+        700
+    );
+
+
+    /*
+        Levanta los brazos
+    */
+
+    armLeft.rotation.z =
+        -1.15;
+
+
+    armRight.rotation.z =
+        1.15;
+
+
+    await wait(
+        500
+    );
+
+
+    /* =====================================================
+       MENSAJE
+    ===================================================== */
+
+    final.style.opacity =
+        "1";
+
+
+    final.style.transform =
+        "scale(1)";
+
+
+    await wait(
+        2200
+    );
+
+
+    /* =====================================================
+       DESAPARECE MENSAJE
+    ===================================================== */
+
+    final.style.opacity =
+        "0";
+
+
+    await wait(
+        600
+    );
+
+
+    /* =====================================================
+       BAILE
+    ===================================================== */
+
+    startDance();
+
+
+    await wait(
+        8000
+    );
+
+
+    /* =====================================================
+       FINAL
+    ===================================================== */
+
+    dancing =
+        false;
+
+
+    player.position.x =
+        0;
+
+
+    player.position.y =
+        3;
+
+
+    body.rotation.z =
+        0;
+
+
+    heart.rotation.z =
+        0;
+
+
+    heart.rotation.y =
+        0;
+
+
+    legLeft.rotation.z =
+        0;
+
+
+    legRight.rotation.z =
+        0;
+
+
+    armLeft.rotation.z =
+        -1.15;
+
+
+    armRight.rotation.z =
+        1.15;
+
+
+    final.textContent =
+        "¡CREE EN TI, ELIZABETH! ❤️";
+
+
+    final.style.opacity =
+        "1";
+
+
+    final.style.transform =
+        "scale(1)";
+
+}
+
+
+/* =========================================================
+   BOTON
+========================================================= */
+
+start.addEventListener(
+    "click",
+    startStory
+);
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+window.addEventListener(
+    "resize",
+    ()=>{
+
+        camera.aspect =
+            innerWidth /
+            innerHeight;
+
+
+        camera.updateProjectionMatrix();
+
+
+        renderer.setSize(
+            innerWidth,
+            innerHeight
+        );
+
+
+        renderer.setPixelRatio(
+            Math.min(
+                window.devicePixelRatio,
+                1.5
+            )
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>
